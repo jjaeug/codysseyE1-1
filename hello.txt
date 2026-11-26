@@ -1,2 +1,0 @@
-Hello, Terminal!
-반갑습니다!

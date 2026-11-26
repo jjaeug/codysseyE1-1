@@ -35,13 +35,10 @@
 ```text
 codysseyE1-1/
 ├── README.md            # 기술 문서
-├── Dockerfile           # (B) ubuntu:22.04 + curl
 ├── web/
-│   ├── Dockerfile       # (A) nginx:alpine 웹 서버
+│   ├── Dockerfile       # nginx:alpine 기반 웹 서버 이미지
 │   └── app/index.html   # 웹 서버 소스
 ├── bind-test/index.html # 바인드 마운트 페이지
-├── hello.txt            # 터미널 실습 파일
-├── permission-test.txt  # 권한 실습 파일
 └── p/                   # 스크린샷
 ```
 
@@ -249,7 +246,7 @@ $ docker start test-nginx && docker ps
 
 > 이미지는 읽기 전용 템플릿, 컨테이너는 그 이미지로 띄운 실행 인스턴스입니다.
 
-### 9-1. my-web — (A) 웹 서버 베이스 + 콘텐츠 교체
+**방식 (A)**: 웹 서버 베이스 이미지 + 정적 콘텐츠 교체
 
 * 베이스: `nginx:alpine` (공식 nginx 경량 이미지)
 * 소스: [`web/app/index.html`](web/app/index.html) / Dockerfile: [`web/Dockerfile`](web/Dockerfile)
@@ -288,35 +285,6 @@ IMAGE        STATUS                    PORTS                  NAMES
 my-web:1.0   Up 57 seconds (healthy)   0.0.0.0:8081->80/tcp   my-web-8081
 $ docker exec my-web-8081 printenv APP_ENV
 dev
-```
-
-### 9-2. my-ubuntu — (B) Linux 베이스 + 패키지 추가
-
-* 베이스: `ubuntu:22.04` / Dockerfile: [`Dockerfile`](Dockerfile)
-
-```dockerfile
-FROM ubuntu:22.04
-RUN apt-get update && apt-get install -y curl
-CMD ["echo", "Hello from my container!"]
-```
-
-| 커스텀 포인트 | 목적 |
-|---|---|
-| `ubuntu:22.04` 태그 고정 | 언제 빌드해도 같은 OS 버전 (재현성) |
-| `apt-get install -y curl` | 컨테이너 안 HTTP 확인 도구 추가, `-y`로 자동 승인 |
-| `CMD` | 실행 시 기본 동작 지정 |
-
-```text
-$ docker build -t my-ubuntu .
-Step 1/3 : FROM ubuntu:22.04
-Step 2/3 : RUN apt-get update && apt-get install -y curl
-Step 3/3 : CMD ["echo", "Hello from my container!"]
-Successfully tagged my-ubuntu:latest
-
-$ docker run --rm my-ubuntu
-Hello from my container!
-$ docker run --rm my-ubuntu curl --version
-curl 7.81.0 (x86_64-pc-linux-gnu) ...
 ```
 
 ## 10. 포트 매핑
